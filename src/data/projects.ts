@@ -51,7 +51,7 @@ export const projects: Project[] = [
     year: "2026",
     tags: ["Java", "Spring Boot", "PostgreSQL", "Data modeling"],
     featured: true,
-    repo: "https://github.com/BrianGMuigai/Hospital-System",
+    repo: "https://github.com/brian-labs/Hospital-System",
     cover: {
       src: "/erd/clinical.png",
       width: 820,
