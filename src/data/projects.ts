@@ -46,12 +46,13 @@ export const projects: Project[] = [
     slug: "hospital-management-system",
     title: "Hospital Management System",
     summary:
-      "A Spring Boot backend that models how a hospital runs, built on a 52-table PostgreSQL schema.",
-    status: "In development",
+      "A Spring Boot backend for hospital operations, with concurrency-safe booking and billing on a 52-table PostgreSQL schema.",
+    status: "Completed",
     year: "2026",
-    tags: ["Java", "Spring Boot", "PostgreSQL", "Data modeling"],
+    tags: ["Java", "Spring Boot", "PostgreSQL", "Data modelling"],
     featured: true,
     repo: "https://github.com/brian-labs/Hospital-System",
+    live: "https://hospitalsystems.vercel.app",
     cover: {
       src: "/erd/clinical.png",
       width: 820,
@@ -59,10 +60,11 @@ export const projects: Project[] = [
       alt: "Entity relationship diagram of the clinical module",
     },
     overview: [
-      "A backend that models how a hospital runs: patients, appointments, admissions, pharmacy, lab, billing, insurance and staff. I'm building it to practise production-style backend work, starting from the schema.",
-      "The API layer is Spring Boot REST with request validation, cursor-based pagination and centralized exception handling, on PostgreSQL with versioned Flyway migrations.",
+      "A backend for hospital operations (patients, appointments, admissions, pharmacy, laboratory, billing, insurance and staff) on a 52-table PostgreSQL schema, designed and built end to end as an individual project.",
+      "The service layer is Spring Boot with explicit transaction boundaries, validation at the API boundary, one consistent error contract, and stateless JWT authentication with permission-based access control. Concurrency-sensitive operations such as booking and payments are protected with partial unique indexes and row-level locking.",
+      "Schema changes ship as forward-only Flyway migrations, and GitHub Actions rebuilds the database from zero on a real PostgreSQL instance and runs the tests on every push.",
     ],
-    note: "This is a training project, not a client system, and it is still in development.",
+    note: "The demo runs on free hosting tiers, so the first request may take up to a minute to wake the service.",
     galleryTitle: "The schema, module by module",
     gallery: [
       {
@@ -146,28 +148,36 @@ export const projects: Project[] = [
     highlightsTitle: "Design decisions",
     highlights: [
       {
-        title: "Access control lives in data",
-        body: "Roles, permissions and their links are tables, and every staff role assignment carries ValidFrom, ValidTo and AssignedBy, so access can expire and be traced to who granted it.",
+        title: "Concurrency control on booking and billing",
+        body: "Double-bookings and invoice overpayments are prevented under concurrent requests with partial unique indexes and pessimistic row-level locking (SELECT ... FOR UPDATE) inside explicit transaction boundaries. The index is the backstop, and the lock covers rules too complex for one.",
+      },
+      {
+        title: "Scheduling is a state machine",
+        body: "Appointment statuses are keyed rows with defined transitions, not mutable boolean flags. When a doctor's availability changes, affected bookings are flagged, and reschedules run as atomic cancel-and-replace transactions so the audit history is preserved.",
+      },
+      {
+        title: "Permission-based access control",
+        body: "Roles, permissions and their links are tables, and each staff role assignment carries ValidFrom, ValidTo and AssignedBy, so access can expire and be traced. Permissions travel in stateless JWT claims.",
+      },
+      {
+        title: "One error contract",
+        body: "Input is validated at the boundary, services throw meaningful exceptions, and one exception hierarchy is mapped to a single response shape, so clients never see ad-hoc errors or stack traces.",
+      },
+      {
+        title: "Rules live where they can be guaranteed",
+        body: "Single-row invariants are enforced by the database. Rules that span rows or modules are enforced in the service layer inside a transaction. Controllers validate and map, services own the transaction, repositories handle persistence.",
+      },
+      {
+        title: "Migrations are forward-only and verified",
+        body: "20 Flyway migrations, never edited once applied. CI rebuilds an empty PostgreSQL through all of them on every push, which proves any environment can be recreated from scratch.",
       },
       {
         title: "Statuses are lookup tables",
         body: "Appointment, bed, ward and prescription states are keyed rows, not free text, so the database rejects states that don't exist.",
       },
       {
-        title: "Stock is tracked by batch",
-        body: "Each drug stock row holds a batch number, expiry date, quantity and received date, so expiring stock can be found and rotated.",
-      },
-      {
-        title: "Billing traces back to its source",
-        body: "An invoice item points at the service, drug or lab test it charges for, and an insurance claim points at both the invoice and the patient's policy.",
-      },
-      {
-        title: "Changes can be audited",
-        body: "An audit log records the action, table, record, old and new values, and the staff member responsible.",
-      },
-      {
-        title: "Scheduling is guarded against double-booking",
-        body: "Booking uses explicit concurrency control so two simultaneous requests can't claim the same slot.",
+        title: "Everything traces back to its source",
+        body: "Invoice items point at the service, drug or lab test they charge for, drug stock carries batch numbers and expiry dates, and an audit log records the action, table, record, old and new values, and who made the change.",
       },
     ],
   },
