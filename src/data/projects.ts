@@ -1,3 +1,11 @@
+/**
+ * Every project on the site lives in this file.
+ *
+ * To add one: copy an object in `projects`, change the fields, and save.
+ * It will appear on the home page (if `featured`), on /projects, and get
+ * its own page at /projects/<slug>. Nothing else needs to change.
+ */
+
 export interface GalleryItem {
   id: string;
   label: string;
@@ -8,6 +16,8 @@ export interface GalleryItem {
   caption: string;
   /** Optional chips listed under the image, e.g. table names. */
   items?: string[];
+  /** Optional minimum display width in px. Use it for big diagrams that must stay legible; the panel scrolls sideways on small screens. */
+  minWidth?: number;
 }
 
 export interface Project {
@@ -66,6 +76,7 @@ export const projects: Project[] = [
         width: 2400,
         height: 1000,
         alt: "Entity relationship diagram of the whole 52-table hospital schema",
+        minWidth: 900,
         caption: "The whole schema on one canvas. Open it full size to zoom.",
       },
       {
