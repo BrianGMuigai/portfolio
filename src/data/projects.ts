@@ -1,11 +1,3 @@
-/**
- * Every project on the site lives in this file.
- *
- * To add one: copy an object in `projects`, change the fields, and save.
- * It will appear on the home page (if `featured`), on /projects, and get
- * its own page at /projects/<slug>. Nothing else needs to change.
- */
-
 export interface GalleryItem {
   id: string;
   label: string;
@@ -54,10 +46,10 @@ export const projects: Project[] = [
     repo: "https://github.com/brian-labs/Hospital-System",
     live: "https://hospitalsystems.vercel.app",
     cover: {
-      src: "/erd/clinical.png",
-      width: 820,
-      height: 520,
-      alt: "Entity relationship diagram of the clinical module",
+      src: "/docs/screenshots/dashboard.png",
+      width: 1600,
+      height: 900,
+      alt: "Dashboard of the deployed hospital system",
     },
     overview: [
       "A backend for hospital operations (patients, appointments, admissions, pharmacy, laboratory, billing, insurance and staff) on a 52-table PostgreSQL schema, designed and built end to end as an individual project.",
@@ -65,84 +57,55 @@ export const projects: Project[] = [
       "Schema changes ship as forward-only Flyway migrations, and GitHub Actions rebuilds the database from zero on a real PostgreSQL instance and runs the tests on every push.",
     ],
     note: "The demo runs on free hosting tiers, so the first request may take up to a minute to wake the service.",
-    galleryTitle: "The schema, module by module",
+    galleryTitle: "The schema and the running system",
     gallery: [
       {
         id: "overview",
-        label: "Overview",
-        src: "/erd/full.png",
+        label: "Schema",
+        src: "/docs/architecture/full.jpg",
         width: 2400,
         height: 1000,
-        alt: "Entity relationship diagram of the whole hospital schema",
-        caption:
-          "The whole schema on one canvas. Open it full size to zoom, or pick a module for a readable view.",
+        alt: "Entity relationship diagram of the whole 52-table hospital schema",
+        caption: "The whole schema on one canvas. Open it full size to zoom.",
       },
       {
-        id: "clinical",
-        label: "Clinical",
-        src: "/erd/clinical.png",
-        width: 820,
-        height: 520,
-        alt: "Entity relationship diagram of the clinical module",
-        caption:
-          "Patients, doctors and their schedules, appointments and visit notes, plus admissions into wards and beds.",
-        items: [
-          "Patient", "Doctor", "DoctorSchedule", "Appointment", "AppointmentStatus", "VisitNote",
-          "Reminders", "ReminderType", "Admission", "Ward", "WardStatus", "Bed", "BedStatus",
-        ],
+        id: "dashboard",
+        label: "Dashboard",
+        src: "/docs/screenshots/dashboard.png",
+        width: 1600,
+        height: 900,
+        alt: "Dashboard of the deployed hospital system",
+        caption: "The staff dashboard of the deployed system.",
       },
       {
-        id: "pharmacy",
-        label: "Pharmacy and lab",
-        src: "/erd/pharmacy.png",
-        width: 770,
-        height: 360,
-        alt: "Entity relationship diagram of the pharmacy and lab module",
+        id: "agenda",
+        label: "Weekly agenda",
+        src: "/docs/screenshots/agenda-week.png",
+        width: 1600,
+        height: 900,
+        alt: "Weekly agenda view of appointments",
         caption:
-          "Drug catalogue and batch stock, prescriptions with their items, and lab tests moving from order to result.",
-        items: [
-          "Drug", "DrugStock", "Prescription", "PrescriptionItem", "PrescriptionStatus",
-          "LabTest", "LabOrders", "LabResult",
-        ],
+          "Appointments laid out by week. Booking is guarded against double-booking at the database and service layers.",
       },
       {
-        id: "billing",
-        label: "Billing and insurance",
-        src: "/erd/billing.png",
-        width: 800,
-        height: 395,
-        alt: "Entity relationship diagram of the billing module",
+        id: "hours",
+        label: "Schedule hours",
+        src: "/docs/screenshots/schedule-hours.png",
+        width: 1600,
+        height: 900,
+        alt: "Screen for setting a doctor's schedule hours",
         caption:
-          "Invoices built from catalogued services, drugs and lab tests, with insurance claims, payments, refunds and hospital expenses.",
-        items: [
-          "ServiceCatalog", "Invoices", "InvoiceItem", "InsuranceProviders", "PatientInsurance",
-          "InsuranceClaim", "Payments", "PaymentMethod", "Refunds", "ExpenseCategories", "Expenses", "Status",
-        ],
+          "Where a doctor's availability is set. Changing it flags the bookings it affects.",
       },
       {
-        id: "access",
-        label: "Access control",
-        src: "/erd/access.png",
-        width: 710,
-        height: 425,
-        alt: "Entity relationship diagram of the access control module",
+        id: "reschedule",
+        label: "Reschedule queue",
+        src: "/docs/screenshots/reschedule-queue.png",
+        width: 1600,
+        height: 900,
+        alt: "Queue of bookings that need rescheduling",
         caption:
-          "Staff accounts, departments, roles and permissions, and the rosters and shifts that say who works where.",
-        items: [
-          "Users", "Staff", "Departments", "Roles", "Permissions", "RolesPermission",
-          "StaffRoles", "StaffRoster", "Shifts",
-        ],
-      },
-      {
-        id: "hr",
-        label: "HR and payroll",
-        src: "/erd/hr.png",
-        width: 598,
-        height: 470,
-        alt: "Entity relationship diagram of the HR module",
-        caption:
-          "Attendance, leave requests against leave types, professional licences, and monthly payroll runs.",
-        items: ["Attendance", "LeaveTypes", "LeaveRequest", "Licences", "PayRollRun", "PayRoll"],
+          "Affected bookings are flagged here, and each reschedule runs as an atomic cancel-and-replace so the history is kept.",
       },
     ],
     highlightsTitle: "Design decisions",

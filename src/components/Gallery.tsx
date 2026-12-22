@@ -67,7 +67,7 @@ export default function Gallery({ items }: { items: GalleryItem[] }) {
             className="mx-auto block"
             style={{
               maxWidth: Math.round(current.width * 1.3),
-              minWidth: current.width > 1500 ? 900 : 560,
+              minWidth: current.minWidth,
             }}
             aria-label={`Open "${current.label}" full size in a new tab`}
           >
