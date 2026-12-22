@@ -58,35 +58,35 @@ export const skills = [
 
 export const experience = {
   title: "Software Engineering Attaché, Research and Development",
-  company: "Attain Enterprise Solution Ltd",
+  company: "Attain Enterprise Solutions Ltd",
   place: "Nairobi, Kenya",
-  period: "Current",
+  period: "Oct 2026 – Dec 2026",
   summary:
-    "I work on the R&D team, building core backend service logic in Java and driving improvements to performance, concurrency and reliability across our PostgreSQL and SQL Server data layers.",
+    "I worked on the R&D team, building Java backend services and improving the concurrency, performance and portability of PostgreSQL and SQL Server data layers.",
   work: [
     {
-      lead: "Service layer and business logic",
-      body: "Build backend service logic in Java with explicit transaction boundaries, so multi-step operations commit fully or roll back cleanly without leaving partial state.",
+      lead: "Service layer and transactions",
+      body: "Built Java backend services with explicit transaction boundaries, so multi-step operations committed fully or rolled back cleanly.",
     },
     {
-      lead: "API contracts and edge validation",
-      body: "Validate input at the service boundary and return predictable error payloads, so callers get consistent behaviour and bad data is rejected before it reaches the database.",
-    },
-    {
-      lead: "Cross-database portability",
-      body: "Ported enterprise schemas and constraints between PostgreSQL and SQL Server, resolving dialect differences in data types, constraint behaviour and SQL syntax so the system runs on both engines.",
-    },
-    {
-      lead: "Versioned schema migrations",
-      body: "Introduced repeatable, version-controlled schema migrations with Flyway, giving every environment a reproducible database state and putting structural changes through code review.",
+      lead: "API contracts and validation",
+      body: "Validated input at the API boundary and returned structured error responses, rejecting invalid requests before they reached the database.",
     },
     {
       lead: "Concurrency on critical writes",
-      body: "Isolated and resolved race conditions on critical write paths using explicit row-level locking and tuned transaction isolation levels, matching the control to how often conflicts occur.",
+      body: "Resolved write-path race conditions with explicit row-level locking and tuned transaction isolation levels.",
     },
     {
-      lead: "Query profiling and index tuning",
-      body: "Diagnosed slow queries from execution plans, then refactored multi-table joins and tuned indexes to improve read performance through better data access.",
+      lead: "Cross-database portability",
+      body: "Ported production schemas, constraints and DDL between PostgreSQL and SQL Server, resolving differences in data types and locking behaviour.",
+    },
+    {
+      lead: "Versioned schema migrations",
+      body: "Introduced Flyway migrations to give every environment a reproducible database state, with schema changes reviewed before release.",
+    },
+    {
+      lead: "Query optimisation",
+      body: "Analysed slow queries with EXPLAIN ANALYZE, then refactored multi-table joins and added composite indexes to improve read performance.",
     },
   ],
 };

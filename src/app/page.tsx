@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import View from "@/components/View";
 import Reveal from "@/components/Reveal";
 import ProjectCard from "@/components/ProjectCard";
@@ -119,11 +120,16 @@ export default function Home() {
                   </p>
                 </div>
                 <span className="badge shrink-0 self-start">
-                  <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
                   {experience.period}
                 </span>
               </header>
-              <p className="mt-6 max-w-prose text-[17px]">{experience.summary}</p>
+              <p className="mt-6 max-w-prose text-[17px]">
+                {experience.summary} I also built the{" "}
+                <Link href="/projects/hospital-management-system" className="font-medium text-accent underline underline-offset-4">
+                  Hospital Management System
+                </Link>{" "}
+                as an individual R&amp;D project.
+              </p>
               <dl className="mt-8 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
                 {experience.work.map((w, i) => (
                   <div key={w.lead} className="bg-surface p-5">

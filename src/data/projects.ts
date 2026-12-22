@@ -62,19 +62,18 @@ export const projects: Project[] = [
       alt: "Dashboard of the deployed hospital system",
     },
     overview: [
-      "A backend for hospital operations (patients, appointments, admissions, pharmacy, laboratory, billing, insurance and staff) on a 52-table PostgreSQL schema, designed and built end to end as an individual project.",
-      "The service layer is Spring Boot with explicit transaction boundaries, validation at the API boundary, one consistent error contract, and stateless JWT authentication with permission-based access control. Concurrency-sensitive operations such as booking and payments are protected with partial unique indexes and row-level locking.",
-      "Schema changes ship as forward-only Flyway migrations, and GitHub Actions rebuilds the database from zero on a real PostgreSQL instance and runs the tests on every push.",
+      "A hospital operations system I designed and built as an individual project: a Spring Boot API on a 52-table PostgreSQL schema, with a Next.js web app for staff.",
+      "It handles patients, appointments, visit notes, billing, staff schedules and permission-based access. Pharmacy, laboratory, inpatient care and payroll are modelled in the schema but have no API or screens yet.",
     ],
-    note: "The demo runs on free hosting tiers, so the first request may take up to a minute to wake the service.",
+    note: "To try the demo, sign in as reception with the password Demo123!. It runs on free hosting tiers, so the first request may take up to a minute to wake the service.",
     galleryTitle: "The schema and the running system",
     gallery: [
       {
         id: "overview",
         label: "Schema",
         src: "/docs/architecture/full.jpg",
-        width: 2400,
-        height: 1000,
+        width: 4800,
+        height: 2550,
         alt: "Entity relationship diagram of the whole 52-table hospital schema",
         minWidth: 900,
         caption: "The whole schema on one canvas. Open it full size to zoom.",
@@ -122,36 +121,28 @@ export const projects: Project[] = [
     highlightsTitle: "Design decisions",
     highlights: [
       {
-        title: "Concurrency control on booking and billing",
-        body: "Double-bookings and invoice overpayments are prevented under concurrent requests with partial unique indexes and pessimistic row-level locking (SELECT ... FOR UPDATE) inside explicit transaction boundaries. The index is the backstop, and the lock covers rules too complex for one.",
+        title: "No double-booking, no overpayment",
+        body: "Two users can act on the same slot or invoice at once. Partial unique indexes reject a second booking for a slot. Payments lock the invoice row, so concurrent requests can't both spend the same balance.",
       },
       {
-        title: "Scheduling is a state machine",
-        body: "Appointment statuses are keyed rows with defined transitions, not mutable boolean flags. When a doctor's availability changes, affected bookings are flagged, and reschedules run as atomic cancel-and-replace transactions so the audit history is preserved.",
+        title: "Rescheduling keeps history",
+        body: "When a doctor becomes unavailable, affected bookings are flagged. Rescheduling cancels the old appointment and creates its replacement in one transaction, so nothing is lost or left half-moved.",
       },
       {
-        title: "Permission-based access control",
-        body: "Roles, permissions and their links are tables, and each staff role assignment carries ValidFrom, ValidTo and AssignedBy, so access can expire and be traced. Permissions travel in stateless JWT claims.",
+        title: "Stateless auth, with a trade-off",
+        body: "Permissions travel in JWT claims, avoiding a permission lookup on each request. The cost is that a revoked permission can stay active until the token expires, up to 60 minutes.",
       },
       {
-        title: "One error contract",
-        body: "Input is validated at the boundary, services throw meaningful exceptions, and one exception hierarchy is mapped to a single response shape, so clients never see ad-hoc errors or stack traces.",
+        title: "Rules live where they can be enforced",
+        body: "The database guards what constraints and indexes can express. Services handle rules spanning several rows, inside a transaction.",
       },
       {
-        title: "Rules live where they can be guaranteed",
-        body: "Single-row invariants are enforced by the database. Rules that span rows or modules are enforced in the service layer inside a transaction. Controllers validate and map, services own the transaction, repositories handle persistence.",
+        title: "Predictable failures",
+        body: "Input is validated at the API boundary and every failure goes through one exception hierarchy. Clients get a single response shape, never a stack trace.",
       },
       {
-        title: "Migrations are forward-only and verified",
-        body: "20 Flyway migrations, never edited once applied. CI rebuilds an empty PostgreSQL through all of them on every push, which proves any environment can be recreated from scratch.",
-      },
-      {
-        title: "Statuses are lookup tables",
-        body: "Appointment, bed, ward and prescription states are keyed rows, not free text, so the database rejects states that don't exist.",
-      },
-      {
-        title: "Everything traces back to its source",
-        body: "Invoice items point at the service, drug or lab test they charge for, drug stock carries batch numbers and expiry dates, and an audit log records the action, table, record, old and new values, and who made the change.",
+        title: "Reproducible schema",
+        body: "Schema changes ship as forward-only Flyway migrations. CI applies all of them to an empty PostgreSQL database on every push.",
       },
     ],
   },
